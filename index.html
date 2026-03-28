@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Shop Finder</title>
+
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        input, button { padding: 10px; margin: 5px; }
+        .card {
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>🆓 Shop Finder</h2>
+
+<input type="text" id="keyword" placeholder="restaurant, pharmacy">
+<button onclick="searchShops()">Search</button>
+
+<div id="results"></div>
+
+<script>
+function searchShops() {
+
+    const keyword = document.getElementById("keyword").value || "shop";
+
+    const query = `
+    [out:json];
+    node["shop"](23.78,90.38,23.83,90.45);
+    out;
+    `;
+
+    fetch("https://overpass-api.de/api/interpreter", {
+        method: "POST",
+        body: query
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        let html = "";
+
+        data.elements.forEach(el => {
+
+            const name = el.tags?.name || "Unknown Shop";
+            const phone = el.tags?.phone || "Not available";
+            const address = el.tags?.["addr:street"] || "Not available";
+
+            html += `
+                <div class="card">
+                    <h3>${name}</h3>
+                    <p><b>📍 Address:</b> ${address}</p>
+                    <p><b>📞 Phone:</b> ${phone}</p>
+                </div>
+            `;
+        });
+
+        document.getElementById("results").innerHTML = html;
+    })
+    .catch(err => {
+        console.log(err);
+        alert("Error loading data");
+    });
+}
+</script>
+
+</body>
+</html>
